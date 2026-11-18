@@ -5,6 +5,9 @@
 {
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.kernelParams = [ "rootdelay=5" ];
+  boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" /* keep existing modules */ ];
+
 
   time.timeZone = "UTC";
   i18n.defaultLocale = "en_US.UTF-8";
