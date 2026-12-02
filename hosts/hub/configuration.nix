@@ -32,7 +32,8 @@
     shell = pkgs.bash;
     hashedPasswordFile = "/etc/nixos/secrets/sakura.hash";
   };
-
+  
+  programs.ydotool.enable = true;
   programs.adb.enable = true;
   programs.wireshark.enable = true;
   virtualisation.libvirtd.enable = true;
@@ -49,7 +50,7 @@
     jdk17 gradle
 
     # ── bugXhunter build/run (Termux server twin, Go agent, hook lint) ──
-    python3 nodejs_20 go_1_22
+    python3 nodejs go
 
     # ── Android security / APK workflow ──
     apktool jadx apksigner android-tools frida-tools mitmproxy scrcpy
@@ -75,7 +76,7 @@
     ]))
 
     # ── General utilities not already in common.nix ──
-    neovim vim opencode file binutils gh
+    neovim vim aider file binutils gh
 
     # ── Genymotion / Android emulator ──
     # Re-add `genymotion` (modules/genymotion.nix) and `virtualbox` here

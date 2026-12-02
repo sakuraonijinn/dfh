@@ -1,8 +1,8 @@
 {
-  description = "Lab machines: GUI hub + dedicated text-based sdcard-store hosts";
+  description = "Lab machines: GUI hub + deicated text-based sdcard-store hosts";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
     opencode.url = "github:dan-online/opencode-nix";
     opencode.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -10,22 +10,13 @@
   outputs = { self, nixpkgs, opencode, ... }:
     let
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      # Genymotion's official Linux package is a closed-source .bin installer
-      # that nixpkgs dropped, so it is packaged locally in
-      # ./modules/genymotion.nix and exposed as its own package output.
-      # It is deliberately NOT a NixOS module: it is a plain package
-      # expression ({ lib, which, stdenv, ... }: stdenv.mkDerivation), so
-      # listing it in a nixosConfiguration's `modules` list makes the
-      # module system recurse infinitely (it takes module args and hands
-      # them back to itself).
-      packages.${system}.default = nixpkgs.nixosConfigurations;
-
+      nixosConfigurations = {
         "phone-lab" = nixpkgs.lib.nixosSystem {
           inherit system;
           modules = [
-            { nixpkgs.overlays = [ opencode.overlays.default ]; }
             ./modules/common.nix
             ./modules/hyprland-desktop.nix
             ./modules/libvirt-host.nix
@@ -66,6 +57,9 @@
             ./hosts/forensics/hardware-configuration.nix
           ];
         };
+        packages.x86_64-linux.default = [ nixpkgs ];
       };
     };
-}
+ }
+
+

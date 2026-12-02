@@ -41,11 +41,11 @@
       PermitRootLogin = "no";
     };
   };
-
+  
   users.mutableUsers = false;
 
   environment.systemPackages = with pkgs; [
-    git curl wget tree htop ripgrep openssh fd jq unzip gimp python3
+    git curl wget tree htop ripgrep openssh fd jq unzip gimp python3 ydotool
   ];
 
   environment.interactiveShellInit = ''
