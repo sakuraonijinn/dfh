@@ -76,7 +76,7 @@
     ]))
 
     # ── General utilities not already in common.nix ──
-    neovim vim aider file binutils gh
+    neovim vim aider-chat file binutils gh
 
     # ── Genymotion / Android emulator ──
     # Re-add `genymotion` (modules/genymotion.nix) and `virtualbox` here

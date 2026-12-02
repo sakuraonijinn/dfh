@@ -3,62 +3,51 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
-    opencode.url = "github:dan-online/opencode-nix";
-    opencode.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, opencode, ... }:
+  outputs = { self, nixpkgs, ... }:
     let
       system = "x86_64-linux";
+
+      # shared by every host
+      commonModules = [
+        ./modules/common.nix
+        ./modules/sdcard-store.nix
+      ];
+
+      mkHost = name: extraModules: nixpkgs.lib.nixosSystem {
+        inherit system;
+        modules = commonModules ++ extraModules;
+      };
     in
     {
+      nixosConfigurations = {
+        phone-lab = mkHost "phone-lab" [
+          ./xbugcfg.nix
+          ./modules/bugxhunter.nix
+          ./modules/cloudflared.nix
+          ./modules/hyprland-desktop.nix
+          ./modules/libvirt-host.nix
+          ./modules/redbox-tools.nix
+          ./hosts/hub/configuration.nix
+          ./hosts/hub/hardware-configuration.nix
+        ];
 
-        "phone-lab" = nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
-            { nixpkgs.overlays = [ opencode.overlays.default ]; }
-            ./modules/common.nix
-            ./xbugcfg.nix
-            ./modules/bugxhunter.nix
-            ./modules/cloudflared.nix
-            ./modules/hyprland-desktop.nix
-            ./modules/libvirt-host.nix
-            ./modules/sdcard-store.nix
-            ./modules/redbox-tools.nix
-            ./hosts/hub/configuration.nix
-            ./hosts/hub/hardware-configuration.nix
-          ];
-        };
+        redbox = mkHost "redbox" [
+          ./modules/redbox-tools.nix
+          ./hosts/redbox/configuration.nix
+          ./hosts/redbox/hardware-configuration.nix
+        ];
 
-        redbox = nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./modules/common.nix
-            ./modules/sdcard-store.nix
-            ./modules/redbox-tools.nix
-            ./hosts/redbox/configuration.nix
-            ./hosts/redbox/hardware-configuration.nix
-          ];
-        };
+        iosbox = mkHost "iosbox" [
+          ./hosts/ios/configuration.nix
+          ./hosts/ios/hardware-configuration.nix
+        ];
 
-        iosbox = nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./modules/common.nix
-            ./modules/sdcard-store.nix
-            ./hosts/ios/configuration.nix
-            ./hosts/ios/hardware-configuration.nix
-          ];
-        };
-
-        forensicsbox = nixpkgs.lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./modules/common.nix
-            ./modules/sdcard-store.nix
-            ./hosts/forensics/configuration.nix
-            ./hosts/forensics/hardware-configuration.nix
-          ];
-        };
+        forensicsbox = mkHost "forensicsbox" [
+          ./hosts/forensics/configuration.nix
+          ./hosts/forensics/hardware-configuration.nix
+        ];
       };
+    };
 }
