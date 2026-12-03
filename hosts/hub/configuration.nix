@@ -73,6 +73,7 @@
       termcolor       # mtkclient deps if you run it from a git checkout
       capstone
       progressbar2
+      websockets
     ]))
 
     # ── General utilities not already in common.nix ──
