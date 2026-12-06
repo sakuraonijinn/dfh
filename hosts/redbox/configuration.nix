@@ -34,7 +34,8 @@
   users.groups.plugdev = {};
 
   services.openssh.enable = true;
-  networking.firewall.allowedTCPPorts = [ 22 ];
+  # 8080: xhunter tunnel endpoint reachable over the tailnet.
+  networking.firewall.allowedTCPPorts = [ 22 8080 ];
 
   # FRP bypass and device access udev rules
   services.udev.extraRules = ''

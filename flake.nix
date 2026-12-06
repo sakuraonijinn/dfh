@@ -38,6 +38,7 @@
         redbox = mkHost "redbox" [
           ./modules/redbox-image.nix
           ./modules/redbox-tools.nix
+          ./modules/tailscale.nix
           ./hosts/redbox/configuration.nix
           ./hosts/redbox/hardware-configuration.nix
         ];
