@@ -15,12 +15,14 @@
     wantedBy = [ "getty.target" ];
   };
 
-  sdcardStore.uuid = "REPLACE-WITH-THIS-CARDS-UUID";
+  sdcardStore.uuid = "07e21490-de1e-43f0-9a15-3b9c3320482d";
 
-  # Allow root login in initrd emergency mode for debugging.
+  users.users.root.initialHashedPassword = "$6$15mc.gADrnD3yD4i$FJo5nMOhfEAAfeGFu8nifMswWqqLgf3jaEibNKhUc0U/EShdka6CZdDtL5leWR2jr3eRgRssab1etEYufT./R1";
   boot.initrd.systemd.emergencyAccess = true;
+  
+  security.sudo.wheelNeedsPassword = false;
 
-  users.users.root.hashedPasswordFile = "/etc/nixos/secrets/redbox.hash";
+  nix.settings.trusted-users = [ "root" "sakura" "redbox" ];
 
   users.users.redbox = {
     isNormalUser = true;

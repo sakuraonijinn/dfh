@@ -9,7 +9,7 @@
 
 {
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-  # fileSystems."/" = { device = "/dev/disk/by-uuid/REPLACE-ME"; fsType = "ext4"; };
-  # boot.loader.grub.device = "/dev/vda"; # or switch to systemd-boot if UEFI
-  # swapDevices = [ ];
+   fileSystems."/" = { device = "/dev/disk/by-uuid/REPLACE-ME"; fsType = "ext4"; };
+   boot.loader.grub.device = "/dev/vda"; # or switch to systemd-boot if UEFI
+   swapDevices = [ ];
 }

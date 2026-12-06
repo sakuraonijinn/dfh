@@ -28,7 +28,6 @@ in
   };
 
   config = mkIf cfg.enable {
-    boot.initrd.systemd.enable = true;
 
     boot.initrd.systemd.services.setupNixStore = {
       description = "Create Nix store directory on sdcard";

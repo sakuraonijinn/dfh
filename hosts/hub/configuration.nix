@@ -1,17 +1,17 @@
 # GUI hub. Internal 30G disk — sdcard-store for /nix/store.
 # libvirt/QEMU host for redbox, iosbox, forensicsbox VMs.
-# BugDeck + bugXhunter build host; Samsung Galaxy A15 (SM-A155U, Helio G99)
+# BugDeck + bugXhunter build host
 # primary test subject for Scenario X research.
 { config, pkgs, lib, ... }:
 
 {
   networking.hostName = "phone-lab";
 
-  boot.initrd.systemd.enable = true;
   boot.initrd.systemd.emergencyAccess = true;
 
   sdcardStore.uuid = "ffa56c5c-fedb-4ae2-9fe9-f2469e10476a";
-
+  
+  nix.settings.trusted-users = [ "root" "sakura" "redbox" ];
   nix.gc = {
     automatic = true;
     dates = "daily";
@@ -34,7 +34,6 @@
   };
   
   programs.ydotool.enable = true;
-  programs.adb.enable = true;
   programs.wireshark.enable = true;
   virtualisation.libvirtd.enable = true;
   virtualisation.docker.enable = true;
@@ -47,19 +46,17 @@
 
   environment.systemPackages = with pkgs; [
     # ── BugDeck build/run (Java, no Android SDK needed for core+CLI) ──
-    jdk17 gradle
+    jdk17 gradle android-tools
 
     # ── bugXhunter build/run (Termux server twin, Go agent, hook lint) ──
     python3 nodejs go
 
     # ── Android security / APK workflow ──
     apktool jadx apksigner android-tools frida-tools mitmproxy scrcpy
-    smali           # apktool bundles it; keep for one-off baksmali
     binwalk         # firmware/partition dump triage (forensicsbox prep)
 
-    # ── Scenario X (Samsung A15) toolchain ──
+    # ── Scenario X  toolchain ──
     heimdall        # Samsung Download Mode flasher - ONLY on your own unit
-    adb-shell       # pure-Python adb for scripted enumeration pre-unlock
 
     # ── Core recon ──
     nmap tcpdump bluez bluez-tools
@@ -68,12 +65,11 @@
     bettercap
 
     (python3.withPackages (p: with p; [
-      frida-python androguard pwntools requests colorama rich
+      frida-python androguard pwntools pip requests colorama rich
       scapy impacket pycryptodome paramiko beautifulsoup4 flask
       termcolor       # mtkclient deps if you run it from a git checkout
       capstone
       progressbar2
-      websockets
     ]))
 
     # ── General utilities not already in common.nix ──
@@ -214,5 +210,19 @@
       fi
     }
     redbox-console() { virsh console redbox; }
+    
+    MONGODB_URI=mongodb://localhost:27017/_loot                                                                                                           
+    PORT=80                                                                                                                                               
+    # Example snippet inside your flake's configuration                                                                                                   
+    {                                                                                                                                                     
+      # … other config …                                                                                                                                  
+      environment.etc = with lib; [                                                                                                                       
+        # Copy the .env file into /etc (or a sub‑directory you prefer)                                                                                    
+        etc."my‑app‑env".source = ./etc/.env;   # path relative to the flake root                                                                         
+        # If you want it in a dedicated folder, e.g. /etc/my‑app/                                                                                         
+
+        etc."my‑app".source = ./etc/my‑app/.env;                                                                                                          
+      ];
+    }                                                                                                                                                                                             
   '';
 }

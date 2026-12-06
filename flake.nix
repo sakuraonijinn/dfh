@@ -2,10 +2,11 @@
   description = "Lab machines: GUI hub + dedicated text-based sdcard-store hosts";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    hyprland.url = "github:hyprwm/Hyprland";
   };
 
-  outputs = { self, nixpkgs, ... }:
+  outputs = { self, nixpkgs, hyprland, ... }:
     let
       system = "x86_64-linux";
 
@@ -17,16 +18,16 @@
 
       mkHost = name: extraModules: nixpkgs.lib.nixosSystem {
         inherit system;
-        modules = commonModules ++ extraModules;
+        modules = commonModules ++ extraModules ++ [{
+          networking.hostName = name;
+        }];
       };
     in
     {
       nixosConfigurations = {
         phone-lab = mkHost "phone-lab" [
-          ./xbugcfg.nix
           ./modules/bugxhunter.nix
           ./modules/cloudflared.nix
-          ./modules/hyprland-desktop.nix
           ./modules/libvirt-host.nix
           ./modules/redbox-tools.nix
           ./hosts/hub/configuration.nix
@@ -34,6 +35,7 @@
         ];
 
         redbox = mkHost "redbox" [
+          ./modules/redbox-image.nix
           ./modules/redbox-tools.nix
           ./hosts/redbox/configuration.nix
           ./hosts/redbox/hardware-configuration.nix

@@ -1,15 +1,20 @@
-# PLACEHOLDER — this host runs as a libvirt/QEMU guest on hub, not on
-# bare metal. Install NixOS inside the VM first (see docs/vm-setup.md),
-# then from INSIDE the guest run:
-#   sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix
-# and copy the result back here — virtio disk/controller layout is
-# different from bare-metal detection, so don't reuse a physical-machine
-# hardware-configuration.nix for a VM guest.
+# Redbox — libvirt/QEMU guest on hub.
+# Pairs with modules/disk-image.nix: make-disk-image creates a BIOS/MBR
+# /dev/vda with an ext4 root labelled "nixos".
 { config, lib, pkgs, modulesPath, ... }:
 
 {
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-  # fileSystems."/" = { device = "/dev/disk/by-uuid/REPLACE-ME"; fsType = "ext4"; };
-  # boot.loader.grub.device = "/dev/vda"; # or switch to systemd-boot if UEFI
-  # swapDevices = [ ];
+
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/nixos";   # label set by make-disk-image — NOT a UUID
+    fsType = "ext4";
+  };
+
+  boot.loader.grub.device = "/dev/vda";    # MBR of the image disk (BIOS boot)
+
+  boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_blk" "usb_storage" "uas" "xhci_pci" ];
+  nixpkgs.hostPlatform = "x86_64-linux";
+
+  swapDevices = [ ];
 }
