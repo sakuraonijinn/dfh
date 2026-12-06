@@ -5,6 +5,11 @@
 { pkgs, lib, config, ... }:
 
 {
+  # The image is BIOS/MBR (below) — there is no ESP, so systemd-boot's
+  # installer (enabled in common.nix) aborts the build at bootloader install.
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+
   system.build.image = import "${pkgs.path}/nixos/lib/make-disk-image.nix" {
     inherit lib config pkgs;
     name = "redbox-image";
