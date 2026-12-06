@@ -6,7 +6,7 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 15;
-  boot.kernelParams = [ "rootdelay=10" ];
+  boot.kernelParams = [ "rootdelay=3" ];
   boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" /* keep existing modules */ ];
 
 
@@ -49,7 +49,7 @@
     alias update="sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos#$(hostname)"
     alias gc="sudo nix-collect-garbage -d && nix-collect-garbage -d"
     alias logs="journalctl -p 3 -xb"
-    alias ass="hyprctl hyprpaper reload ,'/home/sakura/.config/hypr/hyprpaper/wallpaper.png'"
+    alias ass="hyprctl hyprpaper wallpaper,/home/sakura/.config/hypr/hyprpaper/wallpaper.png"
   '';
 
   system.stateVersion = "27.05";

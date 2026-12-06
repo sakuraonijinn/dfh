@@ -6,7 +6,7 @@
     hyprland.url = "github:hyprwm/Hyprland";
   };
 
-  outputs = { self, nixpkgs, hyprland, ... }:
+  outputs = {  self, nixpkgs, hyprland, ... }:
     let
       system = "x86_64-linux";
 
@@ -26,6 +26,7 @@
     {
       nixosConfigurations = {
         phone-lab = mkHost "phone-lab" [
+          ./modules/hyprland-desktop.nix
           ./modules/bugxhunter.nix
           ./modules/cloudflared.nix
           ./modules/libvirt-host.nix

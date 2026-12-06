@@ -27,7 +27,7 @@
   fileSystems."/nix" =
     { device = "/dev/disk/by-uuid/ffa56c5c-fedb-4ae2-9fe9-f2469e10476a";
       fsType = "ext4";
-      neededForBoot = true;
+      neededForBoot = false;
     };
 
   swapDevices = [ ];
