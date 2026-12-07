@@ -42,11 +42,16 @@ in
       message = "sdcardStore.uuid ${cfg.uuid} is already mounted via fileSystems — the store card would be double-mounted at boot.";
     } ];
 
-    boot.initrd.systemd.services.setupNixStore = {
+    # Stage-2, not initrd: nix-store.mount (the /nix/store bind) is a stage-2
+    # unit, so the initrd copy of this service was ordered against a unit that
+    # never exists there and never ran — leaving the bind target missing and
+    # dropping boot to emergency.
+    systemd.services.setupNixStore = {
       description = "Create Nix store directory on sdcard";
       after = [ "mnt-sdcard.mount" ];
-      before = [ "nix-store.mount" ];
-      wantedBy = [ "nix-store.mount" ];
+      before = [ "nix-store.mount" "local-fs.target" ];
+      wantedBy = [ "local-fs.target" ];
+      unitConfig.RequiresMountsFor = "/mnt/sdcard";
       serviceConfig.Type = "oneshot";
       script = ''
         mkdir -p /mnt/sdcard/nix/store
