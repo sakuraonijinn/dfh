@@ -15,6 +15,14 @@
     wantedBy = [ "getty.target" ];
   };
 
+  # Store lives on the qcow2 root image (make-disk-image installs the closure
+  # there; on hub that "internal storage" is the 238G card). Binding the
+  # (empty) passthrough card over /nix/store shadows the closure and the
+  # initrd can't find it — and /nix/store-without-/nix/var is incoherent for
+  # nix anyway. The 07e21490 card stays attached as passthrough storage
+  # (available at /dev/vdb in the guest for data use); re-enable sdcardStore
+  # only for a bare-metal host whose whole /nix lives on its card.
+  sdcardStore.enable = false;
   sdcardStore.uuid = "07e21490-de1e-43f0-9a15-3b9c3320482d";
 
   users.users.root.initialHashedPassword = "$6$15mc.gADrnD3yD4i$FJo5nMOhfEAAfeGFu8nifMswWqqLgf3jaEibNKhUc0U/EShdka6CZdDtL5leWR2jr3eRgRssab1etEYufT./R1";
