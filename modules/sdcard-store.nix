@@ -28,6 +28,16 @@ in
   };
 
   config = mkIf cfg.enable {
+    # Refuse to build if the store card's UUID is already a fileSystems device
+    # (e.g. the same card mounted at /nix) — that double-mounts the card and
+    # produces an unbootable system. Point sdcardStore.uuid at this host's
+    # dedicated card, or set sdcardStore.enable = false.
+    assertions = [ {
+      assertion = !(any
+        (fs: fs.device == "/dev/disk/by-uuid/${cfg.uuid}")
+        (attrValues config.fileSystems));
+      message = "sdcardStore.uuid ${cfg.uuid} is already mounted via fileSystems — the store card would be double-mounted at boot.";
+    } ];
 
     boot.initrd.systemd.services.setupNixStore = {
       description = "Create Nix store directory on sdcard";
