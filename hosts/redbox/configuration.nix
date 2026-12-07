@@ -36,7 +36,7 @@
     isNormalUser = true;
     extraGroups = [ "wheel" "plugdev" "dialout" ];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID216FYTVrWktumNsE+hHdNlMtupQxeQ8GH6y4en8YB0 sakura@phone-lab"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFT6sN0ZLv5WkEuZxhRbEk7MRgrBfK3l2gxEtEFT7DG/ phone-lab"
     ];
   };
   users.groups.plugdev = {};
