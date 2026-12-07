@@ -37,7 +37,7 @@ in
       # fileSystems device (e.g. /nix on the same card) is a collision.
       assertion = !(any
         (fs: fs.device == "/dev/disk/by-uuid/${cfg.uuid}"
-             && fs.mountpoint != "/mnt/sdcard")
+             && fs.mountPoint != "/mnt/sdcard")
         (attrValues config.fileSystems));
       message = "sdcardStore.uuid ${cfg.uuid} is already mounted via fileSystems — the store card would be double-mounted at boot.";
     } ];
