@@ -9,7 +9,11 @@
 
   boot.initrd.systemd.emergencyAccess = true;
 
-  sdcardStore.uuid = "ffa56c5c-fedb-4ae2-9fe9-f2469e10476a";
+  # /nix already lives on this card directly (fileSystems."/nix" in
+  # hardware-configuration.nix). The sdcard-store bind would stack a second
+  # mount of the same fs; the redbox card (07e21490) stays unmounted on the
+  # host and is passed through to the guest, which runs its own sdcardStore.
+  sdcardStore.enable = false;
   
   nix.settings.trusted-users = [ "root" "sakura" "redbox" ];
   nix.gc = {
