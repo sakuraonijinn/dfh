@@ -18,7 +18,14 @@
     auto-optimise-store = true;
     min-free = 2 * 1024 * 1024 * 1024;
     max-free = 5 * 1024 * 1024 * 1024;
+    # These boxes are RAM-tight — unthrottled parallel builds freeze them
+    # before the OOM killer can act. Override per-host with mkForce if a
+    # beefier machine ever joins.
+    cores = 1;
+    max-jobs = 1;
   };
+  # Compressed-RAM swap pressure valve for builds and VM bursts.
+  zramSwap.enable = true;
   nixpkgs.config = {
     allowUnfree = true;
     problems.handlers = {
