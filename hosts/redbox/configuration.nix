@@ -25,8 +25,14 @@
   sdcardStore.enable = false;
   sdcardStore.uuid = "07e21490-de1e-43f0-9a15-3b9c3320482d";
 
-  users.users.root.initialHashedPassword = "$6$15mc.gADrnD3yD4i$FJo5nMOhfEAAfeGFu8nifMswWqqLgf3jaEibNKhUc0U/EShdka6CZdDtL5leWR2jr3eRgRssab1etEYufT./R1";
-  boot.initrd.systemd.emergencyAccess = true;
+  # Root's password hash lives outside the repo: generate with
+  #   mkpasswd -m sha-512 > /etc/nixos/secrets/redbox.root.hash
+  # on redbox, chmod 600. The old committed hash is burned — never reuse it.
+  users.users.root.hashedPasswordFile = "/etc/nixos/secrets/redbox.root.hash";
+  # Was true: that is a passwordless emergency shell at the boot console.
+  # With hashedPasswordFile the initrd can read it only after /etc mounts —
+  # leave emergencyAccess unset unless the initrd is separately passworded.
+  boot.initrd.systemd.emergencyAccess = false;
   
   security.sudo.wheelNeedsPassword = false;
 
