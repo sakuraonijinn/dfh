@@ -45,6 +45,22 @@
   # 8080: xhunter tunnel endpoint reachable over the tailnet.
   networking.firewall.allowedTCPPorts = [ 22 8080 ];
 
+  # Xhunter "VPS": bugXhunter API server, tailnet-reachable at :8080.
+  # Runtime inputs provided outside the image:
+  #   - /var/lib/bugxhunter/src  = clone of github.com/sakuraonijinn/bugXhunter
+  #   - /etc/nixos/secrets/bugxhunter.env = BUGXHUNTER_AUTH_TOKEN=<token>
+  # NOTE: upstream unauthorized() guard is dead code (unsatisfiable condition);
+  # the token only reaches uvicorn, it does not enforce requests. Fix in the
+  # bugXhunter checkout before exposing beyond the tailnet.
+  services.bugxhunter = {
+    enable = true;
+    packageDir = "/var/lib/bugxhunter/src";
+    host = "0.0.0.0";
+    port = 8080;
+    environmentFile = "/etc/nixos/secrets/bugxhunter.env";
+    openFirewall = true;
+  };
+
   # FRP bypass and device access udev rules
   services.udev.extraRules = ''
     # MediaTek devices (MTK flashing/FRP)

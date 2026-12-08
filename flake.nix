@@ -39,6 +39,7 @@
           ./modules/redbox-image.nix
           ./modules/redbox-tools.nix
           ./modules/tailscale.nix
+          ./modules/bugxhunter.nix
           ./hosts/redbox/configuration.nix
           ./hosts/redbox/hardware-configuration.nix
         ];
