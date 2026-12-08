@@ -50,9 +50,8 @@
   #   - /var/lib/bugxhunter/src  = clone of github.com/sakuraonijinn/bugXhunter
   #   - /etc/nixos/secrets/bugxhunter.env = BUGXHUNTER_AUTH_TOKEN=<token>
   # Upstream enforces auth (empty token = 401 everywhere; placeholder token =
-  # refuse to start). It also refuses plaintext non-loopback binds, so the
-  # env file must set BUGXHUNTER_INSECURE=1 — acceptable because traffic is
-  # WireGuard-encrypted on the tailnet.
+  # refuse to serve). Plaintext on a non-loopback bind is fine here: traffic
+  # rides the WireGuard-encrypted tailnet.
   services.bugxhunter = {
     enable = true;
     packageDir = "/var/lib/bugxhunter/src";

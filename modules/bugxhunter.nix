@@ -5,16 +5,18 @@ let
   pythonEnv = pkgs.python3.withPackages (ps: [ ps.uvicorn ps.starlette ps.aiohttp ]);
   # Command-line args are visible in /proc; keep secrets in the EnvironmentFile.
   # The wrapper reads them at runtime and execs uvicorn.
+  # uvicorn has no --token/--tls-cert/--insecure flags (those belong to
+  # bugxhunter.server's own CLI entry point). The app reads the token from
+  # the AUTH_TOKEN environment variable at import time (config.load()), and
+  # TLS maps to uvicorn's --ssl-certfile/--ssl-keyfile. The plaintext bind
+  # refusal in server.py only runs under its own __main__ entry point; via
+  # uvicorn the operator owns the bind decision.
   startScript = pkgs.writeShellScript "bugxhunter-start" ''
     set -euo pipefail
     args=( -m uvicorn bugxhunter.server:app --host ${lib.escapeShellArg cfg.host} --port ${toString cfg.port} )
-    if [ -n "''${BUGXHUNTER_AUTH_TOKEN:-}" ]; then
-      args+=( --token "$BUGXHUNTER_AUTH_TOKEN" )
-    fi
+    export AUTH_TOKEN="''${BUGXHUNTER_AUTH_TOKEN:-}"
     if [ -n "''${BUGXHUNTER_TLS_CERT:-}" ] && [ -n "''${BUGXHUNTER_TLS_KEY:-}" ]; then
-      args+=( --tls-cert "$BUGXHUNTER_TLS_CERT" --tls-key "$BUGXHUNTER_TLS_KEY" )
-    elif [ "''${BUGXHUNTER_INSECURE:-0}" = "1" ]; then
-      args+=( --insecure )
+      args+=( --ssl-certfile "$BUGXHUNTER_TLS_CERT" --ssl-keyfile "$BUGXHUNTER_TLS_KEY" )
     fi
     exec ${pythonEnv}/bin/python3 "''${args[@]}"
   '';
@@ -44,8 +46,8 @@ in
       type = lib.types.path;
       description = ''
         EnvironmentFile with secrets, mode 0600 root:root or root:bugxhunter.
-        Supported vars: BUGXHUNTER_AUTH_TOKEN, BUGXHUNTER_TLS_CERT,
-        BUGXHUNTER_TLS_KEY, BUGXHUNTER_INSECURE=1 (lab only).
+        Supported vars: BUGXHUNTER_AUTH_TOKEN (exported to the app as
+        AUTH_TOKEN), BUGXHUNTER_TLS_CERT, BUGXHUNTER_TLS_KEY.
       '';
     };
 
