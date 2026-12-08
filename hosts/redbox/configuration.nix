@@ -49,9 +49,10 @@
   # Runtime inputs provided outside the image:
   #   - /var/lib/bugxhunter/src  = clone of github.com/sakuraonijinn/bugXhunter
   #   - /etc/nixos/secrets/bugxhunter.env = BUGXHUNTER_AUTH_TOKEN=<token>
-  # NOTE: upstream unauthorized() guard is dead code (unsatisfiable condition);
-  # the token only reaches uvicorn, it does not enforce requests. Fix in the
-  # bugXhunter checkout before exposing beyond the tailnet.
+  # Upstream enforces auth (empty token = 401 everywhere; placeholder token =
+  # refuse to start). It also refuses plaintext non-loopback binds, so the
+  # env file must set BUGXHUNTER_INSECURE=1 — acceptable because traffic is
+  # WireGuard-encrypted on the tailnet.
   services.bugxhunter = {
     enable = true;
     packageDir = "/var/lib/bugxhunter/src";
