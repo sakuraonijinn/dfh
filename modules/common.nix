@@ -88,7 +88,8 @@
                    --host 0.0.0.0 --port 7080) ;;
         cli)    shift; (cd "$XBUG_SRC" && python3 -m bugxhunter.client "$@") ;;
         drop)   shift; xbug-drop "$@" ;;
-        *)      echo "Usage: xbug lint|server|cli <cmd>…|drop <cmd>…" ;;
+        ai)     shift; xbug-ai "$@" ;;
+        *)      echo "Usage: xbug lint|server|cli <cmd>…|drop <cmd>…|ai <serial> [pkg]" ;;
       esac
     }
 
@@ -166,6 +167,43 @@
         nixpkgs#dex2jar nixpkgs#enjarify
       echo "[+] Left pentest shell — freeing sdcard store..."
       nix-collect-garbage -d
+    }
+
+    # ── xbug-ai — AI-assisted targeting session (aider-chat) ──
+    # Usage: xbug-ai <serial|usb> [apk-package]
+    # Seeds a per-target workspace with triage intel (INTEL.md) and an
+    # optional pulled APK, then opens an interactive aider session scoped to
+    # that target. You steer; it reads the intel and proposes next steps.
+    # LLM key: put ANTHROPIC_API_KEY=... (or OPENAI_API_KEY=...) in
+    # /etc/nixos/secrets/aider.env, chmod 600. Model override: XBUG_AI_MODEL.
+    # Refresh intel: XBUG_AI_REFRESH=1 xbug-ai <serial>
+    xbug-ai() {
+      if [ -z "$1" ]; then echo "Usage: xbug-ai <serial|usb> [apk-package]"; return 1; fi
+      local tgt="$1" pkg="$2"
+      local dir="$HOME/xbug-ai/$tgt"
+      mkdir -p "$dir"
+      if [ ! -f "$dir/INTEL.md" ] || [ -n "$XBUG_AI_REFRESH" ]; then
+        echo "[+] collecting triage intel -> $dir/INTEL.md"
+        triage "$tgt" > "$dir/INTEL.md" 2>&1
+      fi
+      if [ -n "$pkg" ] && [ ! -f "$dir/$pkg.apk" ]; then
+        local path
+        path=$(adb shell pm path "$pkg" | head -1 | sed 's/package://;s/\r//')
+        [ -n "$path" ] && (cd "$dir" && adb-pull-apk "$path" "$pkg")
+      fi
+      [ -f /etc/nixos/secrets/aider.env ] \
+        && { set -a; . /etc/nixos/secrets/aider.env; set +a; }
+      cat > "$dir/CONTEXT.md" <<'XBUGAI'
+# Role
+You are an interactive pentest advisor in an authorized lab targeting workspace.
+INTEL.md holds device triage output; .apk files here are pulled targets.
+- Suggest concrete, reversible next steps (frida hooks, mitmproxy flows, APK analysis).
+- Only reason from evidence in INTEL.md or files in this workspace; ask when unsure.
+- This is a test bench the operator owns; still avoid destructive actions unless asked.
+XBUGAI
+      local margs=()
+      [ -n "$XBUG_AI_MODEL" ] && margs+=( --model "$XBUG_AI_MODEL" )
+      (cd "$dir" && exec aider-chat --read CONTEXT.md --read INTEL.md --no-auto-commits "''${margs[@]}")
     }
 
     cap() {
