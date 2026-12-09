@@ -65,8 +65,8 @@
   # (redbox: export XBUG_SRC=/var/lib/bugxhunter/src).
   environment.etc."nixos/shell-functions".text = ''
     # Source-dir overrides - redbox keeps bugXhunter at /var/lib/bugxhunter/src
-    XBUG_SRC="${XBUG_SRC:-$HOME/src/bugXhunter}"
-    BUGDECK_SRC="${BUGDECK_SRC:-$HOME/src/bugDeck}"
+    XBUG_SRC="''${XBUG_SRC:-$HOME/src/bugXhunter}"
+    BUGDECK_SRC="''${BUGDECK_SRC:-$HOME/src/bugDeck}"
     # (xbug server is owned by services.bugxhunter where it is enabled)
     # ── BugDeck / bugXhunter ──
     bugdeck() {
